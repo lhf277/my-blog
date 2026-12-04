@@ -25,13 +25,13 @@ date: 2025-08-09 22:40:34
 
 #### 查找我
 
-你可以在 [Telegram](https://t.me/g9VpLm2RcF8sNqD) 查找到我，也可以前往 [QQ](https://qm.qq.com/q/iBfKpcOYJq) 查找我，随意。
+你可以在 [Telegram](https://t.me/Yukinas_Portal) 查找到我，也可以前往 [QQ](https://qm.qq.com/q/iBfKpcOYJq) 查找我，随意。
 
 ### 关于本站
 
 如上文所说，这是本站的第N个版本，也许会发一些生活日常的东西。
 
-本站由 [@Yukina](http://blog.yukina.ink/) 创建，使用 [Stellaris](https://github.com/chiyuki0325/hexo-theme-stellaris) 作为主题，您可以在 [GitHub](https://github.com/lhf277/my-blog) 找到本站源码。
+本站由 [@Yukina](https://blog.yukina.ink/) 创建，使用 [Stellaris](https://github.com/chiyuki0325/hexo-theme-stellaris) 作为主题，您可以在 [GitHub](https://github.com/lhf277/my-blog) 找到本站源码。
 
 由 [Hexo](https://hexo.io/) 强力驱动
 

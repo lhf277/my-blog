@@ -128,13 +128,38 @@ const stellaris = {
     status: 'none',
     promise: null,
   },
+  _loaded: {},
+  _loadOnce: function (url, loader) {
+    if (!url) return Promise.resolve()
+    if (!this._loaded[url]) {
+      this._loaded[url] = Promise.resolve(loader())
+    }
+    return this._loaded[url]
+  },
+  _fancyBoxSelector: function () {
+    let selector = 'img[fancybox]:not(.error)'
+    if (stellar.plugins.fancybox && stellar.plugins.fancybox.selector) {
+      selector += `, ${stellar.plugins.fancybox.selector}`
+    }
+    return selector
+  },
   loadCSS: {
     fancyBox: () => {
-      if (stellar.plugins.fancybox)
-        stellar.loadCSS(stellar.plugins.fancybox.css)
+      if (stellar.plugins.fancybox) {
+        const selector = stellaris._fancyBoxSelector()
+        if (document.querySelector(selector)) {
+          stellaris._loadOnce(stellar.plugins.fancybox.css, () =>
+            stellar.loadCSS(stellar.plugins.fancybox.css)
+          )
+        }
+      }
     },
     swiper: () => {
-      if (stellar.plugins.swiper) stellar.loadCSS(stellar.plugins.swiper.css)
+      if (stellar.plugins.swiper && document.getElementById('swiper-api')) {
+        stellaris._loadOnce(stellar.plugins.swiper.css, () =>
+          stellar.loadCSS(stellar.plugins.swiper.css)
+        )
+      }
     },
   },
   load: {
@@ -142,73 +167,112 @@ const stellaris = {
       if (stellar.plugins.swiper) {
         const swiper_api = document.getElementById('swiper-api')
         if (swiper_api != undefined) {
-          stellar.loadCSS(stellar.plugins.swiper.css)
-          stellar
-            .loadScript(stellar.plugins.swiper.js, { defer: true })
+          stellaris.loadCSS.swiper()
+          stellaris
+            ._loadOnce(stellar.plugins.swiper.js, () =>
+              stellar.loadScript(stellar.plugins.swiper.js, { defer: true })
+            )
             .then(stellaris.init.swiper)
         }
       }
     },
     scrollReveal: () => {
       if (stellar.plugins.scrollreveal) {
-        stellar
-          .loadScript(stellar.plugins.scrollreveal.js)
+        stellaris
+          ._loadOnce(stellar.plugins.scrollreveal.js, () =>
+            stellar.loadScript(stellar.plugins.scrollreveal.js)
+          )
           .then(stellaris.init.scrollReveal)
       }
     },
     lazyLoad: () => {
       if (stellar.plugins.lazyload) {
-        stellar.loadScript(stellar.plugins.lazyload.js, { defer: true })
-        // https://www.npmjs.com/package/vanilla-lazyload
-        // Set the options globally
-        // to make LazyLoad self-initialize
-        window.lazyLoadOptions = {
-          elements_selector: '.lazy',
+        if (!stellaris._loaded[stellar.plugins.lazyload.js]) {
+          window.lazyLoadOptions = {
+            elements_selector: '.lazy',
+          }
+          window.addEventListener(
+            'LazyLoad::Initialized',
+            (event) => {
+              window.lazyLoadInstance = event.detail.instance
+            },
+            false
+          )
+          stellaris._loadOnce(stellar.plugins.lazyload.js, () =>
+            stellar.loadScript(stellar.plugins.lazyload.js, { defer: true })
+          )
         }
-        // Listen to the initialization event
-        // and get the instance of LazyLoad
-        window.addEventListener(
-          'LazyLoad::Initialized',
-          (event) => {
-            window.lazyLoadInstance = event.detail.instance
-          },
-          false
-        )
         stellaris.init.lazyLoad()
       }
     },
     fancyBox: () => {
       if (stellar.plugins.fancybox) {
-        let selector = 'img[fancybox]:not(.error)'
-        if (stellar.plugins.fancybox.selector) {
-          selector += `, ${stellar.plugins.fancybox.selector}`
-        }
+        const selector = stellaris._fancyBoxSelector()
         stellaris.pluginsConfig.fancyBoxSelector = selector
-        stellar.loadCSS(stellar.plugins.fancybox.css)
-        stellar
-          .loadScript(stellar.plugins.fancybox.js, { defer: true })
-          .then(stellaris.init.fancyBox)
+        if (document.querySelector(selector)) {
+          stellaris.loadCSS.fancyBox()
+          stellaris
+            ._loadOnce(stellar.plugins.fancybox.js, () =>
+              stellar.loadScript(stellar.plugins.fancybox.js, { defer: true })
+            )
+            .then(stellaris.init.fancyBox)
+        }
       }
     },
     search: () => {
-      if (stellar.search.service && stellar.search.service == 'local_search') {
-        stellar
-          .loadScript(stellar.search.js, { defer: true })
+      if (
+        stellar.search.service &&
+        stellar.search.service == 'local_search' &&
+        document.getElementById('search-input')
+      ) {
+        stellaris
+          ._loadOnce(stellar.search.js, () =>
+            stellar.loadScript(stellar.search.js, { defer: true })
+          )
           .then(stellaris.init.search)
       }
     },
     copyCode: () => {
-      if (stellar.plugins.copycode) {
-        stellar.loadScript(stellar.plugins.copycode.js, { defer: true })
+      if (
+        stellar.plugins.copycode &&
+        document.querySelector('figure.highlight, pre code')
+      ) {
+        stellaris._loadOnce(stellar.plugins.copycode.js, () =>
+          stellar.loadScript(stellar.plugins.copycode.js, { defer: true })
+        )
       }
     },
     themePlugins: () => {
-      // stellar js
       if (stellar.plugins.stellar) {
+        const pluginSelectors = {
+          sites: '.stellar-sites-api',
+          friends: '.stellar-friends-api',
+          ghinfo: '.stellar-ghinfo-api',
+          timeline: '.stellar-timeline-api',
+          linkcard: 'a.link-card[cardlink]',
+          fcircle: '.stellar-fcircle-api',
+          bvideo: '.bvideo',
+        }
         for (let key of Object.keys(stellar.plugins.stellar)) {
-          stellar.loadScript(stellar.plugins.stellar[key], { defer: true })
+          const sel = pluginSelectors[key]
+          if (sel && !document.querySelector(sel)) {
+            continue
+          }
+          const src = stellar.plugins.stellar[key]
           if (key == 'timeline') {
-            stellar.loadScript(stellar.plugins.marked)
+            stellaris
+              ._loadOnce(stellar.plugins.marked, () =>
+                stellar.loadScript(stellar.plugins.marked)
+              )
+              .then(() =>
+                stellaris._loadOnce(src, () =>
+                  stellar.loadScript(src, { defer: true })
+                )
+              )
+          } else {
+            stellaris._loadOnce(src, () =>
+              stellar.loadScript(src, { defer: true })
+            )
           }
         }
       }
@@ -233,9 +297,11 @@ const stellaris = {
     })
   },
   loadNeededPlugins: () => {
-    ;['lazyLoad', 'fancyBox', 'swiper'].forEach((plugin) => {
-      stellaris.load[plugin]()
-    })
+    ;['lazyLoad', 'fancyBox', 'swiper', 'copyCode', 'themePlugins'].forEach(
+      (plugin) => {
+        stellaris.load[plugin]()
+      }
+    )
   },
   init: {
     toc: () => {
@@ -425,7 +491,8 @@ const stellaris = {
       }
     },
     swiper: () => {
-      if (stellar.plugins.swiper && 'Swiper' in window) {
+      const swiper_api = document.getElementById('swiper-api')
+      if (stellar.plugins.swiper && swiper_api && 'Swiper' in window) {
         const effect = swiper_api.getAttribute('effect') || ''
         window.swiper = new Swiper('.swiper#swiper-api', {
           slidesPerView: 'auto',

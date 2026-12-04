@@ -15,7 +15,7 @@ all_minifier: true
 
 # URL
 ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project'
-url: http://blog.yukina.ink
+url: https://blog.yukina.ink
 permalink: :year/:month/:title/
 permalink_defaults:
 pretty_urls:
@@ -31,6 +31,7 @@ category_dir: categories
 code_dir: downloads/code
 i18n_dir: :lang
 skip_render:
+  - vendor/**
 
 # Writing
 new_post_name: :title.md # File name of new posts
@@ -106,17 +107,30 @@ deploy:
   type: ''
 
 
-# Sitemap Generator
+# Full-content Feed (RSS/Atom readers)
+# Note: /atom.xml is generated separately as a slim summary feed by scripts/slim-atom.js
+feed:
+  enable: true
+  type: atom
+  path: feed.xml
+  limit: 20
+  content: true
+
+# Sitemap Generator (SEO)
 sitemap:
   path: sitemap.xml
   tags: false
   categories: false
 
-tag_cloud:
-  textFont: 'HarmonyOS_Regular'
-  textColor: '#333'
-  textHeight: 25
-  outlineColor: '#E2E1D1'
-  maxSpeed: 0.5
-  pauseOnSelected: false
+# Minifier exclusions (do not re-minify pre-minified vendor bundles)
+js_minifier:
+  enable: true
+  exclude:
+    - '*.min.js'
+    - 'vendor/**'
+css_minifier:
+  enable: true
+  exclude:
+    - '*.min.css'
+    - 'vendor/**'
 

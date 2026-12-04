@@ -13,7 +13,7 @@ search_blog:
 # Recent update
 recent:
   layout: recent
-  rss: /atom.xml # npm i hexo-generator-feed
+  rss: /feed.xml # npm i hexo-generator-feed
   limit: 5 # Count of posts
 # github user info
 ghuser:

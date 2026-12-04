@@ -75,25 +75,33 @@ $border-image = 6px
 
 // 可以动态变化的属性
 :root
-  --width-left: 288px
-  --width-main: 720px
-  --gap-l: 16px
-  --gap-p: .75rem // gap for paragraph
+  --width-left: 264px
+  --width-main: 860px
+  --gap-l: 20px
+  --gap-p: .85rem // gap for paragraph
+  // desktop 1440px or larger
+  @media screen and (min-width: $device-desktop)
+    --gap-l: 24px
+    --width-left: 276px
+    --width-main: 920px
   // desktop 2k or larger
   @media screen and (min-width: $device-2k)
-    --gap-l: 32px
-    --width-left: 352px
-    --width-main: 780px
+    --gap-l: 28px
+    --width-left: 296px
+    --width-main: 1000px
   // desktop 4k or larger
   @media screen and (min-width: $device-4k)
-    --width-main: 860px
-    --gap-l: 64px
+    --gap-l: 32px
+    --width-left: 312px
+    --width-main: 1060px
   // iPad 竖屏
   @media screen and (max-width: $device-tablet)
-    --width-left: 252px
-  // iPad 竖屏
+    --gap-l: 16px
+    --width-left: 240px
+  // 手机
   @media screen and (max-width: $device-mobile-max)
-    --width-left: 288px
+    --gap-l: 16px
+    --width-left: 280px
 
 
 
